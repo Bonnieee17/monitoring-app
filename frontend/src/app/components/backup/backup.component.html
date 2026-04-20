@@ -1,0 +1,109 @@
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">Backup Jobs</h1>
+    <p class="page-sub">Schedule monitoring, status tracking & manual triggers</p>
+  </div>
+
+  <div *ngIf="loading" class="loading"><div class="spinner"></div> Loading backup jobs...</div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats -->
+    <div class="backup-stats">
+      <div class="bstat green">
+        <div class="bstat-icon">✓</div>
+        <div class="bstat-body">
+          <div class="bstat-num">{{ successful }}</div>
+          <div class="bstat-lbl">Successful</div>
+        </div>
+      </div>
+      <div class="bstat red">
+        <div class="bstat-icon">✗</div>
+        <div class="bstat-body">
+          <div class="bstat-num">{{ failed }}</div>
+          <div class="bstat-lbl">Failed</div>
+        </div>
+      </div>
+      <div class="bstat blue">
+        <div class="bstat-icon">◌</div>
+        <div class="bstat-body">
+          <div class="bstat-num">{{ running }}</div>
+          <div class="bstat-lbl">Running</div>
+        </div>
+      </div>
+      <div class="bstat purple">
+        <div class="bstat-icon">⊙</div>
+        <div class="bstat-body">
+          <div class="bstat-num">{{ totalSize }}</div>
+          <div class="bstat-lbl">Total Size</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Backup table -->
+    <div class="card backup-table-wrap">
+      <table class="backup-table">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Job Name</th>
+            <th>Target</th>
+            <th>Size</th>
+            <th>Duration</th>
+            <th>Started</th>
+            <th>Next Run</th>
+            <th>Retention</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let job of backups" [class]="'row-' + job.status">
+            <td>
+              <div class="status-cell">
+                <span class="status-icon" [class]="job.status">{{ statusIcon(job.status) }}</span>
+                <span class="badge" [class]="'badge-' + job.status">{{ job.status }}</span>
+              </div>
+            </td>
+            <td class="job-name">{{ job.name }}</td>
+            <td class="mono small">{{ job.target }}</td>
+            <td class="mono">{{ formatBytes(job.sizeBytes) }}</td>
+            <td class="mono">{{ duration(job.startedAt, job.completedAt) }}</td>
+            <td class="mono small">{{ formatDate(job.startedAt) }}</td>
+            <td class="mono small">{{ formatDate(job.nextRun) }}</td>
+            <td class="mono">{{ job.retention }}</td>
+            <td>
+              <button
+                class="btn btn-ghost btn-xs trigger-btn"
+                [disabled]="job.status === 'running' || triggering.has(job.id)"
+                (click)="trigger(job)"
+              >
+                <span *ngIf="job.status !== 'running' && !triggering.has(job.id)">▶ Run</span>
+                <span *ngIf="job.status === 'running' || triggering.has(job.id)" class="running-lbl">
+                  <span class="spinner-sm"></span> Running
+                </span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Concept info box -->
+    <div class="info-cards">
+      <div class="info-card">
+        <div class="info-icon">📋</div>
+        <div class="info-title">3-2-1 Backup Rule</div>
+        <div class="info-body">Keep 3 copies of data, on 2 different media types, with 1 copy offsite. This project uses S3 (offsite) + local snapshots.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🔁</div>
+        <div class="info-title">Retention Policy</div>
+        <div class="info-body">Retention schedules vary by criticality. Daily backups kept for 7–30 days, weekly snapshots for up to 1 year.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🔔</div>
+        <div class="info-title">Failure Alerting</div>
+        <div class="info-body">Failed backup jobs trigger alerts via the notification service. Critical jobs page on-call engineers within 5 minutes.</div>
+      </div>
+    </div>
+  </ng-container>
+</div>

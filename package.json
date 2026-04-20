@@ -1,0 +1,17 @@
+{
+  "name": "devops-monitor",
+  "version": "1.0.0",
+  "description": "DevOps Monitoring Dashboard - Angular + Node.js",
+  "scripts": {
+    "install:all": "npm install && cd frontend && npm install && cd ../server && npm install",
+    "start": "npm run dev",
+    "dev": "concurrently \"npm run server\" \"npm run frontend\"",
+    "server": "cd server && npm run dev",
+    "frontend": "cd frontend && npm start",
+    "build": "cd frontend && npm run build && cd ../server && npm run build",
+    "deploy": "npm run build && firebase deploy --only hosting"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}

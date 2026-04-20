@@ -1,0 +1,66 @@
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">Health Checks</h1>
+    <p class="page-sub">Auto-refreshes every 10 seconds</p>
+  </div>
+
+  <div *ngIf="loading" class="loading"><div class="spinner"></div> Polling services...</div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Summary -->
+    <div class="summary-row">
+      <div class="summary-card green">
+        <div class="summary-num">{{ healthy }}</div>
+        <div class="summary-label">Healthy</div>
+      </div>
+      <div class="summary-card yellow">
+        <div class="summary-num">{{ degraded }}</div>
+        <div class="summary-label">Degraded</div>
+      </div>
+      <div class="summary-card red">
+        <div class="summary-num">{{ down }}</div>
+        <div class="summary-label">Down</div>
+      </div>
+      <div class="summary-card blue">
+        <div class="summary-num">{{ avgUptime }}%</div>
+        <div class="summary-label">Avg Uptime</div>
+      </div>
+    </div>
+
+    <!-- Service Cards -->
+    <div class="service-grid">
+      <div *ngFor="let h of health" class="service-card" [class]="'status-' + h.status">
+        <div class="sc-header">
+          <div class="sc-dot" [class]="h.status"></div>
+          <div class="sc-name">{{ h.service }}</div>
+          <span class="badge" [class]="'badge-' + h.status">{{ h.status }}</span>
+        </div>
+
+        <div class="sc-endpoint mono">{{ h.endpoint }}</div>
+
+        <div class="sc-metrics">
+          <div class="sc-metric">
+            <span class="sc-metric-label">Response</span>
+            <span class="sc-metric-val mono" [class.warn-rt]="h.responseTime > 200">{{ h.responseTime }}ms</span>
+          </div>
+          <div class="sc-metric">
+            <span class="sc-metric-label">Checked</span>
+            <span class="sc-metric-val mono">{{ formatTime(h.lastChecked) }}</span>
+          </div>
+        </div>
+
+        <div class="sc-uptime">
+          <div class="uptime-header">
+            <span class="sc-metric-label">Uptime</span>
+            <span class="mono" [style.color]="uptimeColor(h.uptime)">{{ h.uptime }}%</span>
+          </div>
+          <div class="uptime-track">
+            <div class="uptime-fill" [style.width]="uptimeBar(h.uptime)" [style.background]="uptimeColor(h.uptime)"></div>
+          </div>
+        </div>
+
+        <div *ngIf="h.message" class="sc-msg">{{ h.message }}</div>
+      </div>
+    </div>
+  </ng-container>
+</div>

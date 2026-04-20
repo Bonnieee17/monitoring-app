@@ -1,0 +1,152 @@
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">System Overview</h1>
+    <p class="page-sub">Real-time infrastructure monitoring dashboard</p>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div> Loading dashboard data...
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <!-- KPI Row -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon green">⬡</div>
+        <div class="kpi-body">
+          <div class="kpi-value">{{ healthyCount }}/{{ health.length }}</div>
+          <div class="kpi-label">Services Healthy</div>
+        </div>
+        <div class="kpi-bar">
+          <div class="kpi-bar-fill" [style.width]="barWidth(healthyCount / health.length * 100)" style="background: var(--green)"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card" [class.kpi-alert]="activeErrors > 0">
+        <div class="kpi-icon" [class.red]="activeErrors > 0" [class.muted]="activeErrors === 0">⚠</div>
+        <div class="kpi-body">
+          <div class="kpi-value">{{ activeErrors }}</div>
+          <div class="kpi-label">Active Errors</div>
+        </div>
+        <div class="kpi-sub" *ngIf="criticalErrors > 0">
+          <span class="badge badge-critical">{{ criticalErrors }} critical</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon blue">⊙</div>
+        <div class="kpi-body">
+          <div class="kpi-value">{{ lastBackup ? 'OK' : 'N/A' }}</div>
+          <div class="kpi-label">Last Backup</div>
+        </div>
+        <div class="kpi-sub mono" *ngIf="lastBackup">{{ lastBackup.name }}</div>
+      </div>
+
+      <div class="kpi-card" *ngIf="metrics">
+        <div class="kpi-icon purple">◉</div>
+        <div class="kpi-body">
+          <div class="kpi-value">{{ metrics.cpu }}%</div>
+          <div class="kpi-label">CPU Usage</div>
+        </div>
+        <div class="kpi-bar">
+          <div class="kpi-bar-fill" [style.width]="barWidth(metrics.cpu)" [style.background]="barColor(metrics.cpu)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service Health + Metrics -->
+    <div class="mid-grid">
+      <div class="card">
+        <div class="card-title">Service Health</div>
+        <div class="service-list">
+          <div *ngFor="let h of health" class="service-row">
+            <div class="service-dot" [class]="h.status"></div>
+            <div class="service-name">{{ h.service }}</div>
+            <div class="service-rt mono">{{ h.responseTime }}ms</div>
+            <span class="badge" [class]="'badge-' + h.status">{{ h.status }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" *ngIf="metrics">
+        <div class="card-title">System Metrics</div>
+        <div class="metric-list">
+          <div class="metric-row">
+            <span class="metric-label">CPU</span>
+            <div class="metric-track">
+              <div class="metric-fill" [style.width]="barWidth(metrics.cpu)" [style.background]="barColor(metrics.cpu)"></div>
+            </div>
+            <span class="metric-val mono">{{ metrics.cpu }}%</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Memory</span>
+            <div class="metric-track">
+              <div class="metric-fill" [style.width]="barWidth(metrics.memory)" [style.background]="barColor(metrics.memory)"></div>
+            </div>
+            <span class="metric-val mono">{{ metrics.memory }}%</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Disk</span>
+            <div class="metric-track">
+              <div class="metric-fill" [style.width]="barWidth(metrics.disk)" [style.background]="barColor(metrics.disk)"></div>
+            </div>
+            <span class="metric-val mono">{{ metrics.disk }}%</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Net In</span>
+            <div class="metric-track">
+              <div class="metric-fill" [style.width]="barWidth(metrics.network.in / 5)" style="background: var(--accent)"></div>
+            </div>
+            <span class="metric-val mono">{{ metrics.network.in }} Mbps</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">Net Out</span>
+            <div class="metric-track">
+              <div class="metric-fill" [style.width]="barWidth(metrics.network.out / 5)" style="background: var(--accent-2)"></div>
+            </div>
+            <span class="metric-val mono">{{ metrics.network.out }} Mbps</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Logs + Quick Links -->
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">Recent Logs</span>
+          <a routerLink="/logs" class="btn btn-ghost btn-sm">View All →</a>
+        </div>
+        <div class="log-list">
+          <div *ngFor="let log of recentLogs" class="log-row">
+            <span class="badge" [class]="'badge-' + log.level.toLowerCase()">{{ log.level }}</span>
+            <span class="log-service mono">{{ log.service }}</span>
+            <span class="log-msg">{{ log.message }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card quick-links">
+        <div class="card-title">Quick Access</div>
+        <div class="link-grid">
+          <a routerLink="/health" class="quick-link">
+            <span class="ql-icon">⬡</span>
+            <span>Health Checks</span>
+          </a>
+          <a routerLink="/logs" class="quick-link">
+            <span class="ql-icon">≡</span>
+            <span>View Logs</span>
+          </a>
+          <a routerLink="/errors" class="quick-link">
+            <span class="ql-icon">⚠</span>
+            <span>Error Reports</span>
+          </a>
+          <a routerLink="/backup" class="quick-link">
+            <span class="ql-icon">⊙</span>
+            <span>Backup Jobs</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

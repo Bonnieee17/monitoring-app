@@ -1,0 +1,62 @@
+<div class="page">
+  <div class="page-header">
+    <div class="header-row">
+      <div>
+        <h1 class="page-title">Log Stream</h1>
+        <p class="page-sub">Application & service log monitoring</p>
+      </div>
+      <button class="btn btn-ghost" (click)="refresh()">↺ Refresh</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters card">
+    <div class="filter-group">
+      <label class="filter-label">Level</label>
+      <div class="pill-group">
+        <button
+          *ngFor="let lvl of levels"
+          class="pill"
+          [class.active]="filterLevel === lvl"
+          [class]="'pill ' + (filterLevel === lvl ? 'active pill-' + lvl.toLowerCase() : '')"
+          (click)="filterLevel = lvl"
+        >{{ lvl }}</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">Service</label>
+      <select class="select" [(ngModel)]="filterService">
+        <option *ngFor="let s of services" [value]="s">{{ s }}</option>
+      </select>
+    </div>
+    <div class="filter-group search-group">
+      <label class="filter-label">Search</label>
+      <input class="input" type="text" placeholder="Filter messages..." [(ngModel)]="searchText" />
+    </div>
+    <div class="filter-count mono">{{ filtered.length }} entries</div>
+  </div>
+
+  <div *ngIf="loading" class="loading"><div class="spinner"></div> Loading logs...</div>
+
+  <!-- Log Table -->
+  <div *ngIf="!loading" class="card log-table-wrap">
+    <div class="log-table">
+      <div class="log-head">
+        <span>Time</span>
+        <span>Level</span>
+        <span>Service</span>
+        <span>Message</span>
+      </div>
+      <div *ngFor="let log of filtered" class="log-row" [class]="'row-' + log.level.toLowerCase()">
+        <span class="col-time mono">{{ formatTime(log.timestamp) }}</span>
+        <span><span class="badge" [class]="'badge-' + log.level.toLowerCase()">{{ log.level }}</span></span>
+        <span class="col-service mono">{{ log.service }}</span>
+        <span class="col-msg">
+          {{ log.message }}
+          <span *ngIf="log.metadata" class="meta-hint mono"> ···</span>
+        </span>
+      </div>
+      <div *ngIf="filtered.length === 0" class="empty-state">No logs match the current filters.</div>
+    </div>
+  </div>
+</div>

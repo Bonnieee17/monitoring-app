@@ -1,0 +1,72 @@
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">Error Reports</h1>
+    <p class="page-sub">Track, triage and resolve application errors</p>
+  </div>
+
+  <div *ngIf="loading" class="loading"><div class="spinner"></div> Fetching error reports...</div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats Row -->
+    <div class="err-stats">
+      <div class="stat-pill red">
+        <span class="stat-num">{{ active.length }}</span>
+        <span class="stat-lbl">Active</span>
+      </div>
+      <div class="stat-pill orange">
+        <span class="stat-num">{{ critical }}</span>
+        <span class="stat-lbl">Critical</span>
+      </div>
+      <div class="stat-pill green">
+        <span class="stat-num">{{ resolved.length }}</span>
+        <span class="stat-lbl">Resolved</span>
+      </div>
+      <div class="stat-pill muted">
+        <span class="stat-num">{{ errors.length }}</span>
+        <span class="stat-lbl">Total</span>
+      </div>
+    </div>
+
+    <!-- Error List -->
+    <div class="error-list">
+      <div
+        *ngFor="let err of sorted"
+        class="error-card"
+        [class.resolved]="err.resolved"
+        [class]="'error-card sev-' + err.severity + (err.resolved ? ' resolved' : '')"
+      >
+        <!-- Header row -->
+        <div class="err-header" (click)="toggle(err.id)">
+          <div class="err-left">
+            <span class="badge" [class]="'badge-' + err.severity">{{ err.severity }}</span>
+            <span class="err-code mono">{{ err.errorCode }}</span>
+            <span class="err-service mono">{{ err.service }}</span>
+          </div>
+          <div class="err-right">
+            <span class="err-occur mono">×{{ err.occurrences }}</span>
+            <span class="badge" [class]="err.resolved ? 'badge-success' : 'badge-error'">
+              {{ err.resolved ? 'resolved' : 'active' }}
+            </span>
+            <button class="btn btn-ghost btn-xs" (click)="$event.stopPropagation(); resolve(err.id)">
+              {{ err.resolved ? 'Reopen' : 'Resolve' }}
+            </button>
+            <span class="expand-icon">{{ expanded.has(err.id) ? '▲' : '▼' }}</span>
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div class="err-msg">{{ err.message }}</div>
+        <div class="err-meta mono">{{ formatDate(err.timestamp) }}</div>
+
+        <!-- Expanded stack trace -->
+        <div *ngIf="expanded.has(err.id) && err.stackTrace" class="err-stack">
+          <div class="stack-label">Stack Trace</div>
+          <pre class="stack-body">{{ err.stackTrace }}</pre>
+        </div>
+        <div *ngIf="expanded.has(err.id) && !err.stackTrace" class="no-stack">
+          No stack trace available.
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,81 @@
+{
+  "folders": [
+    {
+      "name": "🖥️  Root",
+      "path": "."
+    },
+    {
+      "name": "🅰️  Frontend (Angular)",
+      "path": "./frontend"
+    },
+    {
+      "name": "⚙️  Server (Node.js API)",
+      "path": "./server"
+    }
+  ],
+  "settings": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "typescript.preferences.importModuleSpecifier": "relative",
+    "editor.tabSize": 2,
+    "files.autoSave": "onFocusChange",
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.patterns": {
+      "*.ts": "${capture}.js, ${capture}.d.ts, ${capture}.spec.ts",
+      "package.json": "package-lock.json, .npmrc, .nvmrc"
+    },
+    "terminal.integrated.defaultProfile.windows": "PowerShell",
+    "terminal.integrated.defaultProfile.linux": "bash",
+    "terminal.integrated.defaultProfile.osx": "zsh"
+  },
+  "extensions": {
+    "recommendations": [
+      "angular.ng-template",
+      "esbenp.prettier-vscode",
+      "ms-vscode.vscode-typescript-next",
+      "dbaeumer.vscode-eslint",
+      "pkief.material-icon-theme",
+      "zhuangtongfa.material-theme"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "🟢 Start Server (Node.js)",
+        "type": "node",
+        "request": "launch",
+        "program": "${workspaceFolder:⚙️  Server (Node.js API)}/src/index.ts",
+        "preLaunchTask": "npm: build",
+        "outFiles": ["${workspaceFolder:⚙️  Server (Node.js API)}/dist/**/*.js"],
+        "runtimeArgs": ["-r", "ts-node/register"],
+        "env": { "NODE_ENV": "development" }
+      }
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "🔧 Install All Dependencies",
+        "type": "shell",
+        "command": "npm run install:all",
+        "options": { "cwd": "${workspaceFolder:🖥️  Root}" },
+        "group": "build"
+      },
+      {
+        "label": "▶️  Run Dev (Frontend + Server)",
+        "type": "shell",
+        "command": "npm run dev",
+        "options": { "cwd": "${workspaceFolder:🖥️  Root}" },
+        "group": { "kind": "build", "isDefault": true },
+        "isBackground": true,
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "panel": "new"
+        }
+      }
+    ]
+  }
+}
