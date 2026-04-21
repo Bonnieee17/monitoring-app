@@ -13,5 +13,10 @@
   },
   "devDependencies": {
     "concurrently": "^8.2.0"
+  },
+  "dependencies": {
+    "@angular/fire": "^20.0.1",
+    "@dataconnect/generated": "file:src/dataconnect-generated",
+    "firebase": "^11.10.0"
   }
 }
